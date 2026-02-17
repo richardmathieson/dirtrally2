@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DiRT Rally 2.0 — Beginner's Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Orbitron:wght@400;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-green: #39ff14;
+    --neon-pink: #ff2d95;
+    --neon-yellow: #ffe600;
+    --neon-cyan: #00fff7;
+    --mud-brown: #5c3d2e;
+    --dark-earth: #1a1a1a;
+    --gravel-grey: #2a2a2a;
+    --tarmac: #111;
+    --dirt-orange: #e8752a;
+    --subaru-blue: #003399;
+    --subaru-gold: #d4a017;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--tarmac);
+    color: #e0e0e0;
+    font-family: 'Space Mono', monospace;
+    overflow-x: hidden;
+    line-height: 1.7;
+  }
+
+  /* === HERO === */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    background: 
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(57, 255, 20, 0.03) 2px,
+        rgba(57, 255, 20, 0.03) 4px
+      ),
+      radial-gradient(ellipse at 30% 50%, rgba(0, 51, 153, 0.3), transparent 60%),
+      radial-gradient(ellipse at 70% 60%, rgba(255, 45, 149, 0.15), transparent 50%),
+      var(--tarmac);
+    padding: 2rem;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-content { position: relative; z-index: 1; }
+
+  .era-tag {
+    font-family: 'Permanent Marker', cursive;
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    color: var(--neon-pink);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    animation: glitch 3s infinite;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.5rem, 10vw, 9rem);
+    line-height: 0.9;
+    color: white;
+    text-shadow: 
+      0 0 20px rgba(57, 255, 20, 0.5),
+      3px 3px 0 var(--neon-green);
+    margin-bottom: 0.5rem;
+  }
+
+  .hero h1 .accent { color: var(--neon-green); }
+  .hero h1 .pink { color: var(--neon-pink); }
+
+  .hero-sub {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(0.8rem, 1.5vw, 1.1rem);
+    color: var(--neon-cyan);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-top: 1rem;
+    opacity: 0.8;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--neon-green);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    animation: bounce 2s infinite;
+  }
+
+  /* === SCANLINE DIVIDER === */
+  .divider {
+    height: 4px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--neon-green) 0px,
+      var(--neon-green) 10px,
+      transparent 10px,
+      transparent 14px
+    );
+    opacity: 0.6;
+  }
+
+  /* === SECTIONS === */
+  .section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+  }
+
+  .section-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    color: var(--neon-pink);
+    opacity: 0.15;
+    line-height: 1;
+    margin-bottom: -1.5rem;
+    position: relative;
+    z-index: 0;
+  }
+
+  .section h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    color: white;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0.5rem;
+    border-left: 4px solid var(--neon-green);
+    padding-left: 1rem;
+  }
+
+  .section h2 .hl { color: var(--neon-green); }
+  .section h2 .hl-pink { color: var(--neon-pink); }
+  .section h2 .hl-cyan { color: var(--neon-cyan); }
+
+  .section h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1rem;
+    color: var(--neon-yellow);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin: 2.5rem 0 1rem;
+  }
+
+  .section p {
+    font-size: 0.95rem;
+    margin-bottom: 1.2rem;
+    color: #c0c0c0;
+  }
+
+  .section p strong { color: var(--neon-green); font-weight: 700; }
+  .section p em { color: var(--neon-cyan); font-style: normal; }
+
+  /* === HISTORY BANNER === */
+  .history-banner {
+    background: 
+      linear-gradient(135deg, rgba(0, 51, 153, 0.4), rgba(212, 160, 23, 0.2)),
+      var(--gravel-grey);
+    border: 2px solid var(--subaru-gold);
+    padding: 3rem 2rem;
+    margin: 3rem auto;
+    max-width: 900px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .history-banner::before {
+    content: 'McRAE';
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    transform: translateY(-50%) rotate(-90deg);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 7rem;
+    color: var(--subaru-gold);
+    opacity: 0.08;
+    pointer-events: none;
+  }
+
+  .history-banner h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: var(--subaru-gold);
+    border-left: 4px solid var(--subaru-blue);
+    padding-left: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .history-banner p {
+    font-size: 0.95rem;
+    color: #c0c0c0;
+    margin-bottom: 1rem;
+    line-height: 1.8;
+  }
+
+  .history-banner .legend-name {
+    color: var(--subaru-gold);
+    font-weight: 700;
+  }
+
+  .history-banner .year-tag {
+    display: inline-block;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    background: var(--subaru-blue);
+    color: var(--subaru-gold);
+    padding: 2px 10px;
+    letter-spacing: 2px;
+    margin-right: 6px;
+  }
+
+  /* === TIP CARDS === */
+  .tip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .tip-card {
+    background: var(--gravel-grey);
+    border: 1px solid rgba(57, 255, 20, 0.15);
+    padding: 1.8rem;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .tip-card:hover {
+    border-color: var(--neon-green);
+    box-shadow: 0 0 25px rgba(57, 255, 20, 0.1);
+    transform: translateY(-3px);
+  }
+
+  .tip-card .card-icon {
+    font-size: 2rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .tip-card h4 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    color: white;
+    margin-bottom: 0.5rem;
+  }
+
+  .tip-card p {
+    font-size: 0.85rem;
+    color: #a0a0a0;
+    line-height: 1.6;
+  }
+
+  /* === QUOTE BLOCK === */
+  .quote-block {
+    border-left: 3px solid var(--neon-pink);
+    padding: 1.5rem 2rem;
+    margin: 2rem 0;
+    background: rgba(255, 45, 149, 0.05);
+    font-style: italic;
+    color: #d0d0d0;
+  }
+
+  .quote-block .attribution {
+    display: block;
+    margin-top: 0.8rem;
+    font-style: normal;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    color: var(--neon-pink);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* === 90s BADGE === */
+  .nineties-badge {
+    display: inline-block;
+    font-family: 'Permanent Marker', cursive;
+    background: var(--neon-yellow);
+    color: var(--tarmac);
+    padding: 4px 14px;
+    font-size: 0.85rem;
+    transform: rotate(-2deg);
+    margin: 0.5rem 0;
+  }
+
+  /* === SURFACE TABLE === */
+  .surface-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2rem 0;
+    font-size: 0.85rem;
+  }
+
+  .surface-table th {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--neon-green);
+    text-align: left;
+    padding: 0.8rem 1rem;
+    border-bottom: 2px solid var(--neon-green);
+  }
+
+  .surface-table td {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    color: #b0b0b0;
+  }
+
+  .surface-table tr:hover td {
+    background: rgba(57, 255, 20, 0.04);
+    color: #e0e0e0;
+  }
+
+  .surface-table .surface-name {
+    font-weight: 700;
+    color: var(--neon-cyan);
+  }
+
+  .difficulty-bar {
+    display: inline-block;
+    height: 6px;
+    background: var(--neon-pink);
+    border-radius: 3px;
+    vertical-align: middle;
+  }
+
+  /* === SETTINGS BOX === */
+  .settings-box {
+    background: rgba(0, 255, 247, 0.04);
+    border: 1px solid rgba(0, 255, 247, 0.2);
+    padding: 2rem;
+    margin: 2rem 0;
+  }
+
+  .settings-box h4 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    color: var(--neon-cyan);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 0.85rem;
+  }
+
+  .setting-label { color: #a0a0a0; }
+  .setting-value { 
+    color: var(--neon-green); 
+    font-weight: 700;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.75rem;
+  }
+
+  /* === TIMELINE === */
+  .timeline {
+    position: relative;
+    padding-left: 3rem;
+    margin: 2rem 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(
+      to bottom,
+      var(--subaru-gold),
+      var(--neon-pink),
+      var(--neon-green)
+    );
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+    padding-left: 1rem;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2.35rem;
+    top: 6px;
+    width: 12px;
+    height: 12px;
+    background: var(--neon-green);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--neon-green);
+  }
+
+  .timeline-item:nth-child(2)::before { background: var(--neon-pink); box-shadow: 0 0 10px var(--neon-pink); }
+  .timeline-item:nth-child(3)::before { background: var(--subaru-gold); box-shadow: 0 0 10px var(--subaru-gold); }
+  .timeline-item:nth-child(4)::before { background: var(--neon-cyan); box-shadow: 0 0 10px var(--neon-cyan); }
+
+  .timeline-year {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.75rem;
+    color: var(--neon-yellow);
+    letter-spacing: 2px;
+  }
+
+  .timeline-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: white;
+    margin: 0.2rem 0;
+  }
+
+  .timeline-desc {
+    font-size: 0.85rem;
+    color: #a0a0a0;
+    line-height: 1.6;
+  }
+
+  /* === FOOTER === */
+  footer {
+    text-align: center;
+    padding: 4rem 2rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  footer .footer-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--neon-green);
+    margin-bottom: 0.5rem;
+  }
+
+  footer p {
+    font-size: 0.75rem;
+    color: #555;
+    letter-spacing: 2px;
+  }
+
+  footer .heart { color: var(--neon-pink); }
+
+  /* === CHECKERBOARD STRIP === */
+  .checker-strip {
+    height: 20px;
+    background: repeating-linear-gradient(
+      90deg,
+      white 0px, white 20px,
+      var(--tarmac) 20px, var(--tarmac) 40px
+    );
+    opacity: 0.08;
+  }
+
+  /* === ANIMATIONS === */
+  @keyframes glitch {
+    0%, 90%, 100% { transform: translate(0); }
+    92% { transform: translate(-2px, 1px); }
+    94% { transform: translate(2px, -1px); }
+    96% { transform: translate(-1px, -1px); }
+    98% { transform: translate(1px, 2px); }
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-8px); }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    animation: fadeInUp 0.8s ease forwards;
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 3rem; }
+    .section { padding: 3rem 1.2rem; }
+    .tip-grid { grid-template-columns: 1fr; }
+    .setting-row { flex-direction: column; align-items: flex-start; gap: 0.3rem; }
+    .history-banner { padding: 2rem 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content fade-in">
+    <div class="era-tag">⚡ Straight outta the 90s ⚡</div>
+    <h1>
+      <span class="accent">DIRT</span> RALLY <span class="pink">2.0</span>
+    </h1>
+    <h1 style="font-size: clamp(1.8rem, 5vw, 4rem); text-shadow: 2px 2px 0 var(--neon-pink);">
+      BEGINNER'S GUIDE
+    </h1>
+    <div class="hero-sub">Tips, Tricks & a 90s Rally History Lesson</div>
+    <p style="margin-top: 2rem; font-size: 0.8rem; color: #666; max-width: 500px;">
+      Inspired by the golden era of Group A monsters, forest stages, and co-drivers who kept us alive. Dedicated to the memory of <span style="color: var(--subaru-gold);">Colin McRae</span>.
+    </p>
+  </div>
+  <div class="scroll-hint">▼ scroll to start ▼</div>
+</section>
+
+<div class="checker-strip"></div>
+
+<!-- SECTION 1: HISTORY -->
+<div class="history-banner fade-in">
+  <h2>🏆 The Legend — Colin McRae</h2>
+  <p>
+    Before DiRT Rally 2.0 existed, before sim racing was cool, there was a man in a
+    <span class="legend-name">blue and gold Subaru Impreza 555</span> who drove like the forests
+    owed him money. <span class="legend-name">Colin McRae</span> became the youngest-ever WRC
+    champion in <span class="year-tag">1995</span> at just 27 years old, and the whole world
+    collectively lost its mind.
+  </p>
+  <p>
+    Then in <span class="year-tag">1998</span>, Codemasters released
+    <span class="legend-name">Colin McRae Rally</span> on PlayStation — and suddenly every kid
+    with a DualShock was sideways through Kielder Forest at 2am on a school night.
+    The polygons were chunky, the physics were chaotic, and the co-driver calls were burned
+    into our brains forever. That game was the <em>Spice World</em> of racing — except, you know,
+    actually good.
+  </p>
+  <p>
+    The series evolved through the 2000s, eventually becoming the DiRT franchise. DiRT Rally 2.0
+    is the spiritual grandchild of that original PS1 classic — except now the mud actually looks
+    like mud instead of brown Lego bricks.
+  </p>
+
+  <div class="timeline" style="margin-top: 2.5rem;">
+    <div class="timeline-item">
+      <div class="timeline-year">1995</div>
+      <div class="timeline-title">Colin McRae Wins WRC Title</div>
+      <div class="timeline-desc">The Lanark lad takes the World Rally Championship in his Impreza 555, driving like he had a Oasis cassette jammed in the stereo and nothing to lose.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1998</div>
+      <div class="timeline-title">Colin McRae Rally — PS1</div>
+      <div class="timeline-desc">Codemasters drops the first CMR game. Blocky trees, glorious handling, and that legendary co-driver voice. "Caution! Square left!" became a cultural event.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2015</div>
+      <div class="timeline-title">DiRT Rally — Early Access</div>
+      <div class="timeline-desc">Codemasters goes back to hardcore simulation roots. No more gymkhana, no more bro-culture. Just you, the road, and raw terror. The fans wept tears of joy.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2019</div>
+      <div class="timeline-title">DiRT Rally 2.0</div>
+      <div class="timeline-desc">The definitive rally sim arrives. Surface degradation, punishing physics, authentic stage design. Colin would've loved it. We love it. You're about to love it.</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- SECTION 2: CORE TIPS -->
+<section class="section">
+  <div class="section-number">01</div>
+  <h2>LISTEN TO YOUR <span class="hl">CO-DRIVER</span></h2>
+  <p>
+    This is rule number one, and it's non-negotiable — like owning a copy of
+    <strong>Definitely Maybe</strong> on CD. Your co-driver is reading pace notes that tell you
+    what's coming up ahead. A "square left" means a sharp 90° turn. A "six right" means a gentle,
+    fast curve. If you ignore them, you will crash. Every. Single. Time.
+  </p>
+  <p>
+    In the original Colin McRae Rally, the co-driver was your lifeline through those
+    low-poly forests. In DiRT Rally 2.0, the system is even more detailed. Learn the scale:
+    <em>1 = hairpin, 6 = flat out</em>. Get this into your muscle memory and you'll be flying.
+  </p>
+
+  <div class="quote-block">
+    "If in doubt, flat out."
+    <span class="attribution">— Colin McRae</span>
+  </div>
+
+  <p>
+    (But also maybe don't literally do that as a beginner. Colin was built different.)
+  </p>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECTION 3 -->
+<section class="section">
+  <div class="section-number">02</div>
+  <h2>START <span class="hl-pink">SLOW</span> — SERIOUSLY</h2>
+  <p>
+    This is not Need for Speed. This is not Burnout. This is a game that will humble you faster
+    than getting picked last at five-a-side. DiRT Rally 2.0's physics engine is unforgiving —
+    like a <strong>Tamagotchi that you forgot to feed</strong>, except the Tamagotchi is a
+    £200,000 rally car wrapped around a tree.
+  </p>
+  <p>
+    Start with <em>slower car classes</em> like the H2 Front-Wheel-Drive category.
+    The Opel Kadett and Volkswagen Golf GTI are forgiving machines that'll teach you how weight
+    transfer and braking work without immediately killing you. Think of them as the
+    <strong>training wheels of rally</strong> — no shame in it.
+  </p>
+
+  <h3>🚗 Recommended Starter Cars</h3>
+  <div class="tip-grid">
+    <div class="tip-card">
+      <div class="card-icon">🇩🇪</div>
+      <h4>Opel Kadett C GT/E</h4>
+      <p>Front-wheel-drive, slow enough to learn. It's the automotive equivalent of stabilisers. No one's judging.</p>
+    </div>
+    <div class="tip-card">
+      <div class="card-icon">🇬🇧</div>
+      <h4>Ford Escort Mk II</h4>
+      <p>Rear-wheel-drive classic. A bit tail-happy, like a dog that's had too many Smarties, but incredibly rewarding once you tame it.</p>
+    </div>
+    <div class="tip-card">
+      <div class="card-icon">🇯🇵</div>
+      <h4>Mitsubishi Lancer Evo VI</h4>
+      <p>When you're ready to step up. AWD grip for days, the legendary Tommi Mäkinen machine. Peak 90s rally energy.</p>
+    </div>
+    <div class="tip-card">
+      <div class="card-icon">🇯🇵</div>
+      <h4>Subaru Impreza S4</h4>
+      <p>Colin's weapon of choice. Drive this and tell me you don't hear "Wonderwall" playing in your head. The blue and gold dream.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECTION 4: SURFACES -->
+<section class="section">
+  <div class="section-number">03</div>
+  <h2>KNOW YOUR <span class="hl-cyan">SURFACES</span></h2>
+  <p>
+    DiRT Rally 2.0's surface model is one of its crowning achievements. The road degrades as
+    cars run over it — ruts form, gravel gets pushed aside, and if you're running late in the
+    order, you're basically driving on a different stage than the first car. It's like how the
+    <strong>internet got worse the more people used dial-up</strong> — same energy.
+  </p>
+
+  <table class="surface-table">
+    <thead>
+      <tr>
+        <th>Surface</th>
+        <th>Location</th>
+        <th>Vibe Check</th>
+        <th>Difficulty</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="surface-name">Gravel</td>
+        <td>Wales, Greece, Argentina</td>
+        <td>The bread and butter. Loose, slidey, satisfying. Classic McRae territory.</td>
+        <td><span class="difficulty-bar" style="width: 60%;"></span></td>
+      </tr>
+      <tr>
+        <td class="surface-name">Tarmac</td>
+        <td>Spain, Germany, Monte Carlo</td>
+        <td>Grippy but punishing. Mistakes cost time, not just pride. Think precision over bravery.</td>
+        <td><span class="difficulty-bar" style="width: 75%;"></span></td>
+      </tr>
+      <tr>
+        <td class="surface-name">Snow & Ice</td>
+        <td>Sweden, Monte Carlo (mixed)</td>
+        <td>Absolute chaos. Like trying to control a shopping trolley on a frozen lake after 4 pints.</td>
+        <td><span class="difficulty-bar" style="width: 95%;"></span></td>
+      </tr>
+      <tr>
+        <td class="surface-name">Mud</td>
+        <td>New Zealand, Wales</td>
+        <td>Thick, boggy, and relentless. Your car becomes a muddy barge. Commitment is key.</td>
+        <td><span class="difficulty-bar" style="width: 70%;"></span></td>
+      </tr>
+      <tr>
+        <td class="surface-name">Dry Dirt</td>
+        <td>Australia, USA</td>
+        <td>Fast and loose. Feels like driving on biscuit crumbs. Spectacular when it clicks.</td>
+        <td><span class="difficulty-bar" style="width: 55%;"></span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECTION 5: ASSISTS -->
+<section class="section">
+  <div class="section-number">04</div>
+  <h2>USE <span class="hl">ASSISTS</span> — NO SHAME</h2>
+  <p>
+    Look, back in '98 when we were playing Colin McRae Rally on the PS1, there were no assists.
+    There was also no traction control, no ABS, and the draw distance was about 15 metres.
+    We survived. But this is 2024 and DiRT Rally 2.0 has options, so use them.
+  </p>
+
+  <div class="settings-box">
+    <h4>⚙️ Recommended Beginner Settings</h4>
+    <div class="setting-row">
+      <span class="setting-label">Transmission</span>
+      <span class="setting-value">AUTOMATIC</span>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Stability Control</span>
+      <span class="setting-value">ON</span>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">ABS</span>
+      <span class="setting-value">ON</span>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Traction Control</span>
+      <span class="setting-value">ON</span>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Damage</span>
+      <span class="setting-value">REDUCED</span>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Co-Driver Volume</span>
+      <span class="setting-value">MAXIMUM 🔊</span>
+    </div>
+  </div>
+
+  <p>
+    As you improve, start switching things off one by one. First go manual gears — that alone
+    will make you faster. Then kill traction control. Eventually you'll be running full
+    simulation with no assists like a proper <strong>90s rally nutter</strong>.
+    <span class="nineties-badge">just like Colin did it</span>
+  </p>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECTION 6: DRIVING TECHNIQUE -->
+<section class="section">
+  <div class="section-number">05</div>
+  <h2>MASTER THE <span class="hl-pink">BASICS</span></h2>
+  <p>
+    Rally driving technique hasn't changed much since the 90s — the physics are just modelled
+    better now. Here are the fundamental techniques that'll transform your driving, explained
+    in a way that even someone who grew up on <strong>Crash Bandicoot</strong> can understand:
+  </p>
+
+  <h3>🎯 Trail Braking</h3>
+  <p>
+    Don't just brake before the corner and then accelerate through it. That's amateur hour.
+    Instead, gently release the brake <em>as you turn in</em>. This shifts weight onto the front
+    tyres and gives you way more grip. It's the difference between a Nokia 3310 and a flip phone
+    — subtle upgrade, massive results.
+  </p>
+
+  <h3>🔄 Scandinavian Flick</h3>
+  <p>
+    Steer <em>away</em> from the corner briefly, then flick the wheel back towards it. The
+    weight transfer unsettles the rear and rotates the car. It looks absolutely mental when it
+    works and absolutely catastrophic when it doesn't. Colin McRae used this technique like it
+    was going out of fashion — and the crowds loved every second of it.
+  </p>
+
+  <h3>🦶 Left-Foot Braking</h3>
+  <p>
+    In rally, you often brake with your left foot while keeping your right on the throttle.
+    This lets you control the car's rotation mid-corner. It's weird at first — like writing with
+    your other hand — but once it clicks, you'll wonder how you ever drove without it.
+  </p>
+
+  <h3>🎮 Throttle Control</h3>
+  <p>
+    The throttle is not a light switch. It's a <strong>volume dial</strong>. Partial throttle on
+    loose surfaces gives you control. Full throttle on gravel gives you wheel spin and a face
+    full of tree bark. Think of it like the bass on your hi-fi — you want it balanced, not maxed.
+  </p>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECTION 7: CAR SETUP -->
+<section class="section">
+  <div class="section-number">06</div>
+  <h2>CAR <span class="hl-cyan">SETUP</span> FOR DUMMIES</h2>
+  <p>
+    The setup screen in DiRT Rally 2.0 looks like the cockpit of the Space Shuttle. Don't panic.
+    Here are the only things you need to worry about as a beginner — everything else can stay
+    on default until you're ready to go deeper than a <strong>TLC deep cut</strong>.
+  </p>
+
+  <div class="tip-grid">
+    <div class="tip-card">
+      <div class="card-icon">🔧</div>
+      <h4>Suspension — Softer</h4>
+      <p>Soft suspension = more forgiving. The car absorbs bumps instead of bouncing off them like a Pogo Ball.</p>
+    </div>
+    <div class="tip-card">
+      <div class="card-icon">⚖️</div>
+      <h4>Brake Bias — Rearward</h4>
+      <p>Move the brake bias slightly toward the rear. This helps the car rotate on turn-in instead of ploughing straight ahead.</p>
+    </div>
+    <div class="tip-card">
+      <div class="card-icon">📐</div>
+      <h4>Differential</h4>
+      <p>Just leave it alone for now. Seriously. It's like the advanced settings on a VCR — you'll get there eventually.</p>
+    </div>
+    <div class="tip-card">
+      <div class="card-icon">🏎️</div>
+      <h4>Gear Ratios</h4>
+      <p>On tight stages, shorten the top gears. On fast stages, lengthen them. Think of it like choosing between a sprint and a marathon pace.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECTION 8: MENTAL GAME -->
+<section class="section">
+  <div class="section-number">07</div>
+  <h2>THE <span class="hl">MENTAL</span> GAME</h2>
+  <p>
+    Here's the thing nobody tells beginners: DiRT Rally 2.0 is as much a mental game as a
+    driving game. You will crash. You will roll. You will hit a tree at 140kph and watch your
+    bonnet fly off like a Frisbee. And then you'll need to decide whether to restart or push on
+    with a broken radiator and three wheels. <strong>Push on.</strong>
+  </p>
+  <p>
+    Colin McRae famously said he'd rather win or crash trying. While we don't recommend the
+    crash part, the mentality is everything. Rally is about consistency over a whole event —
+    not one perfect stage. If you bin it on Stage 3, stay calm, repair what you can in service,
+    and fight back. That's what the 90s legends did, and that's what you'll do too.
+  </p>
+  <p>
+    Think of each rally like a <strong>Seinfeld season</strong> — individual episodes might be
+    disasters, but if the overall arc is strong, you're golden.
+  </p>
+
+  <div class="quote-block">
+    "Fifth gear... and praying."
+    <span class="attribution">— Every Co-Driver Ever, Probably</span>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SECTION 9: PRO TIPS -->
+<section class="section">
+  <div class="section-number">08</div>
+  <h2>ADVANCED <span class="hl-pink">TIPS</span> FOR WHEN YOU'RE READY</h2>
+
+  <div class="tip-grid" style="grid-template-columns: 1fr;">
+    <div class="tip-card" style="border-left: 3px solid var(--neon-yellow);">
+      <h4>🎧 Turn Off The Music</h4>
+      <p>I know, blasphemy for a 90s kid. But hearing the gravel crunch, the engine pitch, and the tyres squeal gives you critical information about grip levels. Audio feedback is genuinely half the game. You can put your Now That's What I Call Music CD back on afterwards.</p>
+    </div>
+    <div class="tip-card" style="border-left: 3px solid var(--neon-green);">
+      <h4>📹 Use Chase Cam First, Then Go Cockpit</h4>
+      <p>Chase camera helps you see where you're going. But cockpit view gives you better spatial awareness and a more visceral experience. Make the switch once you're comfortable — it's like going from VHS to DVD. You can't go back.</p>
+    </div>
+    <div class="tip-card" style="border-left: 3px solid var(--neon-cyan);">
+      <h4>🔁 Practice One Stage Until You Know It</h4>
+      <p>Pick a single stage (Sweet Lamb in Wales is perfect) and run it 50 times. Learn every bump, every crest, every corner. This is how real rally drivers do it — except they walk the stages first, and they don't have a pause button.</p>
+    </div>
+    <div class="tip-card" style="border-left: 3px solid var(--neon-pink);">
+      <h4>🎮 Consider a Wheel</h4>
+      <p>A steering wheel setup transforms this game. A Logitech G29 or Thrustmaster T300 will give you force feedback that a controller simply can't match. It's the difference between watching Jurassic Park on a 14-inch telly and seeing it in IMAX. Both work. One is transcendent.</p>
+    </div>
+    <div class="tip-card" style="border-left: 3px solid var(--subaru-gold);">
+      <h4>💾 Study Real Rally Onboards</h4>
+      <p>YouTube is full of amazing WRC onboard footage. Watch the 1995 RAC Rally. Watch Colin threading the Impreza through impossible gaps. Watch how the co-driver calls translate into action. It's basically free coaching — and it's better than any reality TV from the 90s (yes, even Gladiators).</p>
+    </div>
+  </div>
+</section>
+
+<div class="checker-strip"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-title">NOW GET OUT THERE AND DRIVE</div>
+  <p>
+    MADE WITH <span class="heart">♥</span> AND 90s NOSTALGIA
+  </p>
+  <p style="margin-top: 0.5rem; color: #333;">
+    In memory of Colin McRae (1968–2007) — forever flat out, forever the king.
+  </p>
+  <p style="margin-top: 1.5rem; font-family: 'Permanent Marker', cursive; color: var(--neon-green); font-size: 1rem;">
+    "If in doubt, flat out."
+  </p>
+</footer>
+
+</body>
+</html>
